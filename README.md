@@ -28,7 +28,7 @@ cp .env.example .env
 # Fetch all models and create models.csv
 php llm-scoring.php fetch
 
-# Edit data/default/models.csv to select which models to test (enabled=1)
+# Edit data/models.csv to select which models to test (enabled=1)
 
 # Create data/default/task.md with instructions for the task.
 
@@ -109,17 +109,17 @@ php llm-scoring.php evaluate --all
 
 | Option                  | Description                                             |
 | ----------------------- | ------------------------------------------------------- |
-| `--from-csv, --input`   | CSV file path (default: data/models.csv)                |
+| `--from-csv`            | CSV file path (default: `data/<experiment-code>/models.csv` if it exists, otherwise `data/models.csv`) |
 | `--all, -a`             | Test all models including disabled                      |
 | `--free-only, -f`       | Only test free models                                   |
 | `--limit, -l`           | Limit number of models to test                          |
 | `--prompt, -p`          | Custom prompt to send to models                         |
-| `--experiment-code, -q` | Experiment code for organizing results (default: default) |
+| `--experiment-code, -e` | Experiment code for organizing results (default: default) |
 | `--reset`               | Reset evaluation state before starting                  |
 
 ### Experiment Code
 
-Use the `--experiment-code` (or `-q`) option to organize results into separate subdirectories. You can use it for:
+Use the `--experiment-code` (or `-e`) option to organize results into separate subdirectories. You can use it for:
 
 - **Separate tests**: Run the same task with different prompts
 - **Experiments**: Compare results across different question sets
@@ -134,17 +134,18 @@ Use the `--experiment-code` (or `-q`) option to organize results into separate s
 **Data Storage Structure:**
 
 ```
-data/models/
+data/
 ├── default/           # Standard test results
-│   └── <model_id>/
-│       ├── 01_test_prompt.json
-│       ├── 01_raw_response.json
-│       └── 01_evaluation.json
+│   └── models/
+│       └── <model_id>/
+│           ├── 01_test_prompt.json
+│           ├── 01_raw_response.json
+│           └── 01_evaluation.json
 ├── unittests/         # Unit test results
-│   └── <model_id>/
+│   └── models/
 │       └── ...
 └── my-experiment/     # Custom experiment
-    └── <model_id>/
+    └── models/
         └── ...
 ```
 
@@ -178,7 +179,7 @@ php llm-scoring.php stats --experiment-code=my-experiment
 
 ### Task Definition
 
-Define the task prompt in `data/<experiment-code>/task.md`. With this file you can:
+Define the task prompt in `data/<experiment-code>/task.md`. If that file does not exist, the application uses `data/task.md`. With this file you can:
 
 - **Customize the task**: Edit the file to change what models should do
 - **Use version control**: Track changes to the task definition over time
@@ -227,7 +228,7 @@ See `data/<experiment-code>/evaluator-hints.md` for the evaluation criteria.
 | Option         | Description                                              |
 | -------------- | -------------------------------------------------------- |
 | `--format, -f` | Output format: cli (default) or html                     |
-| `--output, -o` | Output file path for HTML format (default: results.html) |
+| `--output, -o` | Output file path for HTML format (default: `data/<experiment-code>/results.html`) |
 
 ### Stats Command Options
 
@@ -242,7 +243,7 @@ See `data/<experiment-code>/evaluator-hints.md` for the evaluation criteria.
 # Generate CLI report
 php llm-scoring.php report
 
-# Generate HTML report (saves to results.html)
+# Generate HTML report (saves to data/default/results.html)
 php llm-scoring.php report --format html
 
 # Generate HTML report with custom output path

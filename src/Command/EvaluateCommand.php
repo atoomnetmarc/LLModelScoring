@@ -89,10 +89,11 @@ class EvaluateCommand extends Command
         }
 
         $storageManager = new StorageManager(null, $experimentCode);
+        $hintsPath = "data/{$experimentCode}/evaluator-hints.md";
 
         // If evaluating all unevaluated models
         if ($evaluateAll) {
-            return $this->evaluateAllUnevaluated($io, $client, $storageManager, $requestedTestNumber, $evaluatorModelId, $showRaw);
+            return $this->evaluateAllUnevaluated($io, $client, $storageManager, $requestedTestNumber, $evaluatorModelId, $hintsPath, $showRaw);
         }
 
         // Single model evaluation
@@ -172,7 +173,7 @@ class EvaluateCommand extends Command
         $io->writeln('');
 
         // Create evaluator
-        $evaluator = new ContentEvaluator($client, $evaluatorModelId);
+        $evaluator = new ContentEvaluator($client, $evaluatorModelId, $hintsPath);
 
         try {
             $result = $evaluator->evaluate($content, $prompt, $modelId, $modelId, null);
@@ -285,6 +286,7 @@ class EvaluateCommand extends Command
         StorageManager $storageManager,
         ?int $requestedTestNumber,
         ?string $evaluatorModelId,
+        string $hintsPath,
         bool $showRaw
     ): int {
         $unevaluatedModelIds = $storageManager->getUnevaluatedModelIds();
@@ -354,7 +356,7 @@ class EvaluateCommand extends Command
                 $content = $response['choices'][0]['message']['reasoning_content'];
             }
 
-            $evaluator = new ContentEvaluator($client, $evaluatorModelId);
+            $evaluator = new ContentEvaluator($client, $evaluatorModelId, $hintsPath);
 
             try {
                 $result = $evaluator->evaluate($content, $prompt, $modelId, $modelId, null);

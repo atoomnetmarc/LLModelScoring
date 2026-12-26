@@ -21,7 +21,7 @@ use LLMScoring\Client\OpenRouterClientInterface;
  * - Poems
  * - And more
  *
- * Evaluation hints can be loaded from data/evaluator-hints.md to provide
+ * Evaluation hints can be loaded from data/<experiment-code>/evaluator-hints.md to provide
  * task-specific guidance for the evaluator.
  */
 class ContentEvaluator
@@ -45,7 +45,7 @@ class ContentEvaluator
      */
     private function loadEvaluatorHints(?string $hintsPath): ?string
     {
-        $path = $hintsPath ?? 'data/evaluator-hints.md';
+        $path = $hintsPath ?? 'data/default/evaluator-hints.md';
         if (!file_exists($path) || filesize($path) === 0) {
             return null;
         }

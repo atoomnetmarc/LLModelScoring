@@ -46,20 +46,14 @@ class Model
         $id = $data['id'] ?? '';
         $name = $data['name'] ?? $id;
 
-        // Extract pricing from architecture
         $pricingInput = null;
         $pricingOutput = null;
         $contextLength = null;
         $provider = null;
 
-        if (isset($data['architecture'])) {
-            $pricingInput = $data['architecture']['input_modalities'] ?? null;
-            $pricingOutput = $data['architecture']['output_modalities'] ?? null;
-        }
-
         if (isset($data['pricing'])) {
-            $pricingInput = $data['pricing']['prompt'] ?? $pricingInput;
-            $pricingOutput = $data['pricing']['completion'] ?? $pricingOutput;
+            $pricingInput = $data['pricing']['prompt'] ?? null;
+            $pricingOutput = $data['pricing']['completion'] ?? null;
         }
 
         if (isset($data['context_length'])) {
