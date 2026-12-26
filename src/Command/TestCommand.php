@@ -79,8 +79,7 @@ class TestCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $all = $input->getOption('all');
-        // Default is to test only enabled models (enabledOnly = true means filter to enabled only)
-        // With new --all flag: --all means include disabled, no flag means only enabled
+        // Test only enabled models by default. With --all, also test disabled models.
         $enabledOnly = !$all;
         $freeOnly = $input->getOption('free-only');
         $limit = (int) $input->getOption('limit');
@@ -185,7 +184,7 @@ class TestCommand extends Command
             return Command::SUCCESS;
         }
 
-        // Get list of already completed models (resume is now default)
+        // Get list of already completed models (resume is the default)
         $completedModelIds = $stateManager->getCompletedModelIds();
         if (count($completedModelIds) > 0) {
             $output->writeln("<info>Resuming - " . count($completedModelIds) . " models already completed</info>", OutputInterface::VERBOSITY_VERBOSE);
@@ -193,7 +192,7 @@ class TestCommand extends Command
 
         $modelsArray = $models->toArray();
 
-        // Filter out completed models (resume is default)
+        // Filter out completed models (resume is the default)
         if (count($completedModelIds) > 0) {
             $modelsArray = array_filter($modelsArray, function ($model) use ($completedModelIds) {
                 return !in_array($model->getId(), $completedModelIds);

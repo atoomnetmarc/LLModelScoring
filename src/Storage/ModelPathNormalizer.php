@@ -61,16 +61,16 @@ class ModelPathNormalizer
 
     /**
      * Reverse the normalization to get the original model ID from a directory name
-     * Note: This is a best-effort reversal. Since `_` can appear in original IDs,
-     * this may not always produce the exact original ID.
+     * Note: The result is not always the exact original ID, because `_` can also
+     * appear in original IDs.
      *
      * @param string $directoryName The normalized directory name
      * @return string The reconstructed model ID
      */
     public static function denormalize(string $directoryName): string
     {
-        // This is a simple reversal - in practice, the original model ID
-        // should be stored in the state.json file for accuracy
+        // Simple reversal. Store the original model ID in state.json when
+        // you need the exact ID.
         return str_replace('_', '/', $directoryName);
     }
 }

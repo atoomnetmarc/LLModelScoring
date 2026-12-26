@@ -1,17 +1,17 @@
 # LLModelScoring
 
-A PHP application that evaluates capabilities (like programming or other textual generation) of different LLM models via the OpenRouter API.
+A PHP application that evaluates how well different LLM models perform a task, such as programming or other text generation. It uses the OpenRouter API.
 
 ![](cli-report.png)
 
 ## Features
 
-- **Model Fetching**: Fetch all models from OpenRouter and export to editable CSV
+- **Model Fetching**: Fetch all models from OpenRouter and export them to an editable CSV file
 - **Selective Testing**: Choose which models to test by editing the CSV file
-- **Resumable Evaluation**: Safe resume after interruption (idempotent)
-- **Complete Storage**: All model outputs saved for follow-up evaluation
+- **Resumable Evaluation**: Resume safely after an interruption (idempotent)
+- **Complete Storage**: Save all model outputs for follow-up evaluation
 - **Follow-up Conversations**: Ask additional questions to tested models
-- **Multiple Reports**: CLI and HTML output formats
+- **Multiple Reports**: Generate reports in CLI and HTML format
 
 ## Quick Start
 
@@ -30,9 +30,9 @@ php llm-scoring.php fetch
 
 # Edit data/default/models.csv to select which models to test (enabled=1)
 
-# Create data/default/task.md with instructions about the task to be executed.
+# Create data/default/task.md with instructions for the task.
 
-# Create data/default/evaluator-hints.md with instructions the results should be evaluated, include specifics for what you are looking for.
+# Create data/default/evaluator-hints.md with instructions on how to evaluate the results. Be specific about what you are looking for.
 
 # Test selected models (resumes automatically if interrupted)
 php llm-scoring.php test
@@ -47,7 +47,7 @@ php llm-scoring.php list
 php llm-scoring.php report --format html
 ```
 
-When you run `php llm-scoring.php` without any command, you'll see a help overview with quickstart instructions.
+Run `php llm-scoring.php` without a command to see a help overview with quickstart instructions.
 
 ## CLI Commands
 
@@ -114,22 +114,22 @@ php llm-scoring.php evaluate --all
 | `--free-only, -f`       | Only test free models                                   |
 | `--limit, -l`           | Limit number of models to test                          |
 | `--prompt, -p`          | Custom prompt to send to models                         |
-| `--experiment-code, -q` | Question code for organizing results (default: default) |
+| `--experiment-code, -q` | Experiment code for organizing results (default: default) |
 | `--reset`               | Reset evaluation state before starting                  |
 
-### Question Code
+### Experiment Code
 
-Commands support a `--experiment-code` (or `-q`) option to organize results into separate subdirectories. This allows you to:
+Use the `--experiment-code` (or `-q`) option to organize results into separate subdirectories. You can use it for:
 
-- **Separate different tests**: Run the same task with different prompts
-- **Track experiments**: Compare results across different question sets
+- **Separate tests**: Run the same task with different prompts
+- **Experiments**: Compare results across different question sets
 - **Unit testing**: Use `--experiment-code=unittests` for isolated test runs
 
-| Question Code | Use Case                                          |
-| ------------- | ------------------------------------------------- |
-| `default`     | Standard testing (used when no code is specified) |
-| `unittests`   | Unit testing with Pest                            |
-| Custom code   | Your own experiment name (e.g., `my-experiment`)  |
+| Experiment Code | Use Case                                          |
+| --------------- | ------------------------------------------------- |
+| `default`       | Standard testing (used when no code is specified) |
+| `unittests`     | Unit testing with Pest                            |
+| Custom code     | Your own experiment name (e.g., `my-experiment`)  |
 
 **Data Storage Structure:**
 
@@ -151,41 +151,42 @@ data/models/
 **Usage Examples:**
 
 ```bash
-# Test with default question code
+# Test with the default experiment code
 php llm-scoring.php test --from-csv
 
-# Test with custom question code
+# Test with a custom experiment code
 php llm-scoring.php test --from-csv --experiment-code=my-experiment
 
 # Test for unit tests
 php llm-scoring.php test --from-csv --experiment-code=unittests
 
-# List results for a specific question code
+# List results for a specific experiment code
 php llm-scoring.php list --experiment-code=my-experiment
 
-# Evaluate results for a specific question code
+# Evaluate results for a specific experiment code
 php llm-scoring.php evaluate --experiment-code=my-experiment
 
-# Show status for a specific question code
+# Show status for a specific experiment code
 php llm-scoring.php status --experiment-code=my-experiment
 
-# Generate report for a specific question code
+# Generate report for a specific experiment code
 php llm-scoring.php report --experiment-code=my-experiment
 
-# Show statistics for a specific question code
+# Show statistics for a specific experiment code
 php llm-scoring.php stats --experiment-code=my-experiment
 ```
 
 ### Task Definition
 
-The task prompt is defined in `data/<experiment-code>/task.md`. This allows:
+Define the task prompt in `data/<experiment-code>/task.md`. With this file you can:
 
-1. **Customize the task**: Edit `data/<experiment-code>/task.md` to change what models should do
-2. **Version control**: Track changes to the task definition over time
-3. **Multiple tasks**: Create different task files for different scenarios
+- **Customize the task**: Edit the file to change what models should do
+- **Use version control**: Track changes to the task definition over time
+- **Define multiple tasks**: Create different task files for different scenarios
 
 **Format for `data/<experiment-code>/task.md`:**
 
+````markdown
 # Task Definition
 
 ## Task Prompt
@@ -196,15 +197,18 @@ Write a PHP script that counts down from 10 to 1, outputting each number on a ne
 
 ## Content Type
 
-The prompt is extracted from the ` ```markdown ` code block. If no code block is found, the entire file content is used.
+`type`
+````
+
+The application uses the text in the ` ```markdown ` code block as the prompt. Without such a code block, it uses the entire file.
 
 ### Evaluator Hints
 
-Evaluator hints are defined in `data/<experiment-code>/evaluator-hints.md` to provide task-specific guidance for the LLM evaluator. This allows:
+Evaluator hints give the LLM evaluator guidance for your specific task. Define them in `data/<experiment-code>/evaluator-hints.md`. You can include:
 
-1. **Custom evaluation criteria**: Define what makes good output for your specific task
-2. **Detailed checks**: Specify exactly what to look for and what to deduct points for
-3. **Examples**: Provide expected output format guidance
+- **Custom evaluation criteria**: Define what makes good output for your specific task
+- **Detailed checks**: Specify exactly what to look for and what to deduct points for
+- **Examples**: Show the expected output format
 
 See `data/<experiment-code>/evaluator-hints.md` for the evaluation criteria.
 
@@ -272,7 +276,7 @@ LLModelScoring/
 
 ## Testing
 
-Tests are run with Pest. Because the `pest.xml` configuration is used, run tests as follows:
+The tests use Pest with the `pest.xml` configuration. Run them as follows:
 
 ```bash
 # Run all tests

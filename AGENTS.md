@@ -1,5 +1,5 @@
 Program and document in English. Respond to the user in the language they speak.
 
-Read README.md, there it critical information to know about the project like how you should start the `pest` program.
+Read README.md first. It has critical information about the project, such as how to start the `pest` program.
 
-When you added or changed functionality, then maybe README.md should be updated with new `CLI Commands`.
+When you add or change functionality, check whether `CLI Commands` in README.md needs an update.
